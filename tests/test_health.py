@@ -35,9 +35,12 @@ def test_root_serves_dashboard() -> None:
 
 def test_dashboard_styles_are_available() -> None:
     response = client.get("/static/styles.css")
+    css = response.text.replace("\r\n", "\n")
 
     assert response.status_code == 200
     assert "text/css" in response.headers["content-type"]
+    assert "#start-session-placeholder" in css
+    assert "background: var(--navy-800);\n  color: #fff;" in css
 
 
 def test_dashboard_favicon_is_available() -> None:

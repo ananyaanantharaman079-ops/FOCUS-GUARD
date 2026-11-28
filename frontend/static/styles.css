@@ -209,9 +209,14 @@ h2 {
   padding: 10px 16px;
   border: 0;
   border-radius: 10px;
-  background: var(--green);
+  background: var(--accent);
   color: var(--navy-950);
   font-weight: 800;
+}
+
+#start-session-placeholder {
+  background: var(--navy-800);
+  color: #fff;
 }
 
 .primary-button:disabled {
