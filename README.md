@@ -69,7 +69,7 @@ For a Windows one-click startup, double-click [start-focusguard.bat](start-focus
 
 ## Deploy a Free Demo on Render
 
-The `render.yaml` file lets Render build and run the dashboard and FastAPI backend from the same service.
+The `render.yaml` file lets Render build and run the dashboard and FastAPI backend from the same service. The `.python-version` file selects Python 3.12 so Render uses the same supported Python version as local development.
 
 1. Push this project to a GitHub repository. Do not upload `.venv/` or `focusguard.db`.
 2. Sign in to [Render](https://render.com), choose **New** > **Blueprint**, and connect the repository.
