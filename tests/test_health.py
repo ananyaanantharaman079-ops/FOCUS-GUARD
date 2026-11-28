@@ -41,18 +41,18 @@ def test_dashboard_styles_are_available() -> None:
 
 
 def test_dashboard_favicon_is_available() -> None:
-    response = client.get("/static/favicon.svg")
+    response = client.get("/static/focusguard-icon.png")
 
     assert response.status_code == 200
-    assert "image/svg+xml" in response.headers["content-type"]
-    assert "<svg" in response.text
+    assert "image/png" in response.headers["content-type"]
+    assert response.content.startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def test_dashboard_brand_uses_focusguard_icon() -> None:
     response = client.get("/dashboard")
 
     assert response.status_code == 200
-    assert '<img class="brand-mark" src="/static/favicon.svg"' in response.text
+    assert '<img class="brand-mark" src="/static/focusguard-icon.png"' in response.text
 
 
 def test_dashboard_does_not_show_settings_tab() -> None:
