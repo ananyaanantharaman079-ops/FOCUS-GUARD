@@ -47,13 +47,10 @@ body {
 }
 
 .brand-mark {
-  display: grid;
   width: 42px;
   height: 42px;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--navy-950);
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .navigation {

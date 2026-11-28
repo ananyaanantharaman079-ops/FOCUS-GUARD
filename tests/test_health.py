@@ -48,6 +48,13 @@ def test_dashboard_favicon_is_available() -> None:
     assert "<svg" in response.text
 
 
+def test_dashboard_brand_uses_focusguard_icon() -> None:
+    response = client.get("/dashboard")
+
+    assert response.status_code == 200
+    assert '<img class="brand-mark" src="/static/favicon.svg"' in response.text
+
+
 def test_dashboard_does_not_show_settings_tab() -> None:
     response = client.get("/dashboard")
 
