@@ -40,6 +40,14 @@ def test_dashboard_styles_are_available() -> None:
     assert "text/css" in response.headers["content-type"]
 
 
+def test_dashboard_favicon_is_available() -> None:
+    response = client.get("/static/favicon.svg")
+
+    assert response.status_code == 200
+    assert "image/svg+xml" in response.headers["content-type"]
+    assert "<svg" in response.text
+
+
 def test_dashboard_does_not_show_settings_tab() -> None:
     response = client.get("/dashboard")
 
