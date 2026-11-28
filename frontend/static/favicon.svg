@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#481820" stroke="#d3a184" stroke-width="2"/>
-  <text x="32" y="42" fill="#f4e3da" font-family="Arial, sans-serif" font-size="29" font-weight="800" text-anchor="middle">FG</text>
+  <rect width="64" height="64" rx="15" fill="#21090e"/>
+  <path d="M32 4 53 12v16c0 14-8.5 25-21 32C19.5 53 11 42 11 28V12L32 4Z" fill="#481820" stroke="#d3a184" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="18" r="5" fill="none" stroke="#dfb99f" stroke-width="2"/>
+  <path d="M32 15v3l2 1" fill="none" stroke="#dfb99f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="32" y="45" fill="#f4e3da" font-family="Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" letter-spacing="1">FG</text>
 </svg>
