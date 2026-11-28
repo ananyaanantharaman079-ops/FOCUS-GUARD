@@ -14,12 +14,16 @@ async function initializeBlockedPage() {
   document.getElementById("goal-name").textContent =
     state.focusGoal ? `Focus goal: ${state.focusGoal}` : "No focus goal set";
 
-  let website = "Unknown website";
-  try {
-    website = new URL(document.referrer).hostname;
-  } catch (error) {
-    website = window.location.hostname;
+  const blockedUrl = new URL(window.location.href);
+  let website = blockedUrl.searchParams.get("domain") || "";
+  if (!website) {
+    try {
+      website = new URL(document.referrer).hostname;
+    } catch (error) {
+      website = "";
+    }
   }
+  website = website || "Unknown website";
   document.getElementById("blocked-domain").textContent = website;
 
   if (state.activeSessionId) {

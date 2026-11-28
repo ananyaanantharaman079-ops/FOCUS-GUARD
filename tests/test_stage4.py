@@ -32,6 +32,19 @@ def test_service_worker_contains_profile_restriction_logic() -> None:
     assert "declarativeNetRequest.updateDynamicRules" in source
 
 
+def test_blocked_page_receives_original_domain_for_emergency_access() -> None:
+    worker = (
+        EXTENSION_ROOT / "background" / "service-worker.js"
+    ).read_text(encoding="utf-8")
+    blocked_page = (
+        EXTENSION_ROOT / "blocked" / "blocked.js"
+    ).read_text(encoding="utf-8")
+
+    assert "redirectAction(domain)" in worker
+    assert "?domain=${encodeURIComponent(domain)}" in worker
+    assert 'searchParams.get("domain")' in blocked_page
+
+
 def test_extension_registers_dashboard_bridge_for_deployed_site() -> None:
     manifest = json.loads(
         (EXTENSION_ROOT / "manifest.json").read_text(encoding="utf-8")

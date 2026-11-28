@@ -40,10 +40,13 @@ async function clearManagedRules() {
   }
 }
 
-function redirectAction() {
+function redirectAction(domain = "") {
+  const query = domain ? `?domain=${encodeURIComponent(domain)}` : "";
   return {
     type: "redirect",
-    redirect: { url: chrome.runtime.getURL("blocked/blocked.html") },
+    redirect: {
+      url: `${chrome.runtime.getURL("blocked/blocked.html")}${query}`,
+    },
   };
 }
 
@@ -53,7 +56,7 @@ function domainRule(id, domain, priority, action = "block") {
     priority,
     action: action === "allow"
       ? { type: "allow" }
-      : redirectAction(),
+      : redirectAction(domain),
     condition: {
       urlFilter: `||${domain}^`,
       resourceTypes: [
