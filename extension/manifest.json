@@ -24,7 +24,7 @@
     {
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
       "js": ["content/youtube-filter.js"],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     },
     {
       "matches": [

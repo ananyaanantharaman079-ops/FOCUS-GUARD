@@ -4,6 +4,10 @@ let approvedChannels = [];
 let filterEnabled = false;
 let hideShorts = true;
 let currentProfileId = null;
+let settingsLoaded = false;
+let watchPageRestricted = false;
+let applyScheduled = false;
+const pendingMedia = new Set();
 
 function normalizeChannel(value) {
   return String(value || "")
@@ -51,6 +55,47 @@ async function loadYouTubeSettings() {
     .filter(Boolean);
   currentProfileId = state.activeProfileId;
 }
+
+function watchPageActive() {
+  return location.pathname.startsWith("/watch");
+}
+
+function pauseWatchMedia() {
+  document.querySelectorAll("video, audio").forEach((media) => {
+    if (!media.paused) {
+      pendingMedia.add(media);
+      media.pause();
+    }
+  });
+}
+
+function resumePendingMedia() {
+  const mediaToResume = [...pendingMedia];
+  pendingMedia.clear();
+  mediaToResume.forEach((media) => {
+    if (media.isConnected && media.paused) {
+      const playback = media.play();
+      if (playback && typeof playback.catch === "function") {
+        playback.catch(() => {});
+      }
+    }
+  });
+}
+
+document.addEventListener("play", (event) => {
+  const media = event.target;
+  if (!(media instanceof HTMLMediaElement) || !watchPageActive()) {
+    return;
+  }
+
+  const waitingForVerification = !settingsLoaded;
+  const unapprovedWatchPage =
+    filterEnabled && approvedChannels.length > 0 && watchPageRestricted;
+  if (waitingForVerification || unapprovedWatchPage) {
+    pendingMedia.add(media);
+    media.pause();
+  }
+}, true);
 
 function isApprovedIdentity(identity) {
   if (!identity) {
@@ -135,27 +180,40 @@ function blockUnapprovedCards() {
 }
 
 function restrictWatchPage() {
-  if (!filterEnabled || approvedChannels.length === 0) {
-    return;
-  }
-  if (!location.pathname.startsWith("/watch")) {
+  const shouldRestrict =
+    filterEnabled && approvedChannels.length > 0 && watchPageActive();
+  if (!shouldRestrict) {
+    const wasRestricted = watchPageRestricted;
+    watchPageRestricted = false;
+    document.getElementById("focusguard-youtube-block")?.remove();
+    if (settingsLoaded && (wasRestricted || !filterEnabled || approvedChannels.length === 0)) {
+      resumePendingMedia();
+    }
     return;
   }
 
   const identity = verifiedChannelIdentity();
   if (identity && isApprovedIdentity(identity)) {
+    watchPageRestricted = false;
+    document.getElementById("focusguard-youtube-block")?.remove();
+    resumePendingMedia();
     return;
   }
 
+  watchPageRestricted = true;
+  pauseWatchMedia();
   if (!document.querySelector("#focusguard-youtube-block")) {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      `<div id="focusguard-youtube-block">
-        <h1>YouTube video restricted</h1>
-        <p>FocusGuard could not verify that this video belongs to an approved channel.</p>
-        <a href="/results?search_query=">Open YouTube search</a>
-      </div>`,
-    );
+    if (!document.body) {
+      return;
+    }
+    const blocker = document.createElement("div");
+    blocker.id = "focusguard-youtube-block";
+    blocker.innerHTML = `
+      <h1>YouTube video restricted</h1>
+      <p>FocusGuard could not verify that this video belongs to an approved channel.</p>
+      <a href="/results?search_query=">Open YouTube search</a>
+    `;
+    document.body.append(blocker);
   }
 }
 
@@ -165,33 +223,62 @@ function applyFilter() {
   restrictWatchPage();
 }
 
-const style = document.createElement("style");
-style.textContent = `
-  .${YOUTUBE_RESTRICTION_CLASS} { display: none !important; }
-  #focusguard-youtube-block {
-    position: fixed; inset: 0; z-index: 2147483647;
-    display: grid; place-content: center; gap: 12px;
-    padding: 32px; background: #081426; color: #fff; text-align: center;
+function installStyle() {
+  if (!document.documentElement || document.getElementById("focusguard-youtube-style")) {
+    return;
   }
-  #focusguard-youtube-block a { color: #62dda9; }
-`;
-document.documentElement.appendChild(style);
+  const style = document.createElement("style");
+  style.id = "focusguard-youtube-style";
+  style.textContent = `
+    .${YOUTUBE_RESTRICTION_CLASS} { display: none !important; }
+    #focusguard-youtube-block {
+      position: fixed; inset: 0; z-index: 2147483647;
+      display: grid; place-content: center; gap: 12px;
+      padding: 32px; background: #081426; color: #fff; text-align: center;
+    }
+    #focusguard-youtube-block a { color: #62dda9; }
+  `;
+  document.documentElement.append(style);
+}
+
+function scheduleApplyFilter() {
+  if (applyScheduled) {
+    return;
+  }
+  applyScheduled = true;
+  requestAnimationFrame(() => {
+    applyScheduled = false;
+    installStyle();
+    applyFilter();
+  });
+}
 
 loadYouTubeSettings().then(() => {
+  settingsLoaded = true;
   applyFilter();
-  const observer = new MutationObserver(() => applyFilter());
-  observer.observe(document.documentElement, {
+  const observer = new MutationObserver(scheduleApplyFilter);
+  observer.observe(document, {
     childList: true,
     subtree: true,
   });
 
-  window.addEventListener("yt-navigate-finish", () => {
-    window.setTimeout(applyFilter, 400);
+  window.addEventListener("yt-navigate-start", () => {
+    if (filterEnabled && approvedChannels.length > 0) {
+      watchPageRestricted = true;
+      pauseWatchMedia();
+    }
   });
+  window.addEventListener("yt-navigate-finish", scheduleApplyFilter);
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local" && (changes.activeProfile || changes.activeProfileId)) {
-    loadYouTubeSettings().then(applyFilter);
+    settingsLoaded = false;
+    loadYouTubeSettings().then(() => {
+      settingsLoaded = true;
+      applyFilter();
+    });
   }
 });
+
+installStyle();

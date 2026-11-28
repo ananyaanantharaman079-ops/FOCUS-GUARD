@@ -90,6 +90,8 @@ After code changes, click **Reload** on the extension in the browser extensions 
 
 The extension connects to the deployed service URL in `extension/config.js`. To run it against a local backend instead, change that URL to `http://127.0.0.1:8000` and reload the extension.
 
+The YouTube content filter runs at document start, pauses media while checking a watch page, and resumes playback only after an approved channel is verified.
+
 ## Run Tests
 
 ```powershell
