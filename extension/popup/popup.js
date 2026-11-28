@@ -1,10 +1,11 @@
 const backendStatus = document.getElementById("backend-status");
 const profileSelect = document.getElementById("active-profile");
 const activeProfileName = document.getElementById("active-profile-name");
+const API_BASE = window.FOCUSGUARD_API_BASE;
 
 async function checkBackend() {
   try {
-    const response = await fetch("http://127.0.0.1:8000/api/health");
+    const response = await fetch(`${API_BASE}/api/health`);
     if (!response.ok) {
       throw new Error(`Backend returned ${response.status}`);
     }
@@ -20,7 +21,7 @@ async function checkBackend() {
 
 document.getElementById("open-dashboard").addEventListener("click", () => {
   chrome.tabs.create({
-    url: "http://127.0.0.1:8000/dashboard",
+    url: `${API_BASE}/dashboard`,
   });
 });
 
@@ -29,7 +30,7 @@ loadProfiles();
 
 async function loadProfiles() {
   try {
-    const response = await fetch("http://127.0.0.1:8000/api/profiles");
+    const response = await fetch(`${API_BASE}/api/profiles`);
     if (!response.ok) {
       throw new Error("Could not load profiles");
     }

@@ -1,4 +1,6 @@
-const API_BASE = "http://127.0.0.1:8000";
+importScripts("../config.js");
+
+const API_BASE = self.FOCUSGUARD_API_BASE;
 const RULE_ID_START = 10000;
 const RULE_ID_END = 10999;
 const emergencyRuleIds = new Set();

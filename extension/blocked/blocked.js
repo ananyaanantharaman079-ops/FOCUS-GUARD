@@ -1,3 +1,5 @@
+const API_BASE = window.FOCUSGUARD_API_BASE;
+
 async function initializeBlockedPage() {
   const state = await chrome.storage.local.get([
     "activeProfile",
@@ -21,7 +23,7 @@ async function initializeBlockedPage() {
   document.getElementById("blocked-domain").textContent = website;
 
   if (state.activeSessionId) {
-    fetch("http://127.0.0.1:8000/api/events", {
+    fetch(`${API_BASE}/api/events`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -64,7 +66,7 @@ async function initializeBlockedPage() {
           status.textContent =
             `Emergency access active for ${button.dataset.minutes} minutes.`;
           if (state.activeSessionId) {
-            fetch("http://127.0.0.1:8000/api/events", {
+            fetch(`${API_BASE}/api/events`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({

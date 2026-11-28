@@ -365,6 +365,34 @@ function formatCountdown(totalSeconds) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+function parseApiTimestamp(value) {
+  const timestamp = String(value);
+  const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp);
+  return new Date(hasTimezone ? timestamp : `${timestamp}Z`);
+}
+
+function notifyExtension(message) {
+  window.postMessage(
+    { source: "focusguard-dashboard", ...message },
+    window.location.origin,
+  );
+}
+
+window.addEventListener("message", (event) => {
+  if (
+    event.source !== window
+    || event.origin !== window.location.origin
+    || event.data?.source !== "focusguard-extension"
+    || event.data.type !== "SESSION_SYNC_RESULT"
+  ) {
+    return;
+  }
+
+  sessionError.textContent = event.data.ok
+    ? "Website restrictions are active for this focus session."
+    : `The browser extension could not apply restrictions: ${event.data.error || "reload the FocusGuard extension and try again."}`;
+});
+
 function renderSessionState() {
   if (!activeSession) {
     sessionCountdown.textContent = formatCountdown(Number(sessionDurationInput.value) * 60);
@@ -380,8 +408,10 @@ function renderSessionState() {
   const accumulated = Number(activeSession.accumulated_seconds || 0);
   let elapsed = accumulated;
   if (activeSession.status === "running") {
-    const start = new Date(activeSession.start_time);
-    elapsed += Math.max(0, (Date.now() - start.getTime()) / 1000);
+    const start = parseApiTimestamp(activeSession.start_time);
+    if (!Number.isNaN(start.getTime())) {
+      elapsed += Math.max(0, (Date.now() - start.getTime()) / 1000);
+    }
   }
   const remaining = Number(activeSession.planned_duration) * 60 - elapsed;
   sessionCountdown.textContent = formatCountdown(remaining);
@@ -410,6 +440,12 @@ async function loadActiveSession() {
       sessionDurationInput.value = String(activeSession.planned_duration);
       sessionGoalInput.value = activeSession.goal;
       renderSessionState();
+      notifyExtension({
+        type: "START_SESSION",
+        profileId: activeSession.profile_id,
+        sessionId: activeSession.id,
+        goal: activeSession.goal,
+      });
     }
   } catch (error) {
     sessionError.textContent = error.message;
@@ -446,25 +482,14 @@ sessionStartButton.addEventListener("click", async () => {
     }
     activeSession = await response.json();
     localStorage.setItem("focusguard.activeSessionId", String(activeSession.id));
-    if (typeof chrome !== "undefined" && chrome.storage) {
-      await chrome.storage.local.set({
-        activeProfileId: activeSession.profile_id,
-        focusGoal: activeSession.goal,
-        activeSessionId: activeSession.id,
-        emergencyOverrides: {
-          count: 0,
-          sessionId: activeSession.id,
-        },
-      });
-    }
-    if (typeof chrome !== "undefined" && chrome.runtime?.sendMessage) {
-      chrome.runtime.sendMessage({
-        type: "START_SESSION",
-        profileId: activeSession.profile_id,
-        sessionId: activeSession.id,
-        goal: activeSession.goal,
-      });
-    }
+    sessionError.textContent =
+      "Session started. Website blocking requires the FocusGuard browser extension.";
+    notifyExtension({
+      type: "START_SESSION",
+      profileId: activeSession.profile_id,
+      sessionId: activeSession.id,
+      goal: activeSession.goal,
+    });
     renderSessionState();
   } catch (error) {
     sessionError.textContent = error.message;
@@ -489,17 +514,7 @@ async function updateActiveSession(action) {
     if (action === "end" || action === "complete" || action === "interrupt") {
       activeSession = null;
       localStorage.removeItem("focusguard.activeSessionId");
-      if (typeof chrome !== "undefined" && chrome.storage) {
-        await chrome.storage.local.remove([
-          "focusGoal",
-          "activeProfile",
-          "activeSessionId",
-        ]);
-        await chrome.storage.local.set({ activeProfileId: null });
-      }
-      if (typeof chrome !== "undefined" && chrome.runtime?.sendMessage) {
-        chrome.runtime.sendMessage({ type: "END_SESSION" });
-      }
+      notifyExtension({ type: "END_SESSION" });
     }
     renderSessionState();
   } catch (error) {

@@ -25,6 +25,15 @@
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
       "js": ["content/youtube-filter.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://focus-guard-01xq.onrender.com/*",
+        "http://127.0.0.1:8000/*",
+        "http://localhost:8000/*"
+      ],
+      "js": ["content/dashboard-bridge.js"],
+      "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [

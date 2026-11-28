@@ -88,6 +88,8 @@ The `render.yaml` file lets Render build and run the dashboard and FastAPI backe
 
 After code changes, click **Reload** on the extension in the browser extensions page.
 
+The extension connects to the deployed service URL in `extension/config.js`. To run it against a local backend instead, change that URL to `http://127.0.0.1:8000` and reload the extension.
+
 ## Run Tests
 
 ```powershell
