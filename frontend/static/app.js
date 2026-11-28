@@ -302,11 +302,11 @@ document.getElementById("save-blocking").addEventListener("click", async () => {
       throw new Error(detail.detail || "Could not save restrictions");
     }
     blockingStatus.textContent = "Restrictions saved.";
-    blockingStatus.style.color = "#62dda9";
+    blockingStatus.style.color = "#dfb99f";
     await loadBlockingProfiles();
   } catch (error) {
     blockingStatus.textContent = error.message;
-    blockingStatus.style.color = "#ff9b9b";
+    blockingStatus.style.color = "#e58b86";
   }
 });
 
@@ -760,7 +760,7 @@ function drawDailyChart(dailyTrend) {
   context.clearRect(0, 0, width, height);
 
   if (!dailyTrend || dailyTrend.length === 0) {
-    context.fillStyle = "#96a6be";
+    context.fillStyle = "#c3a39b";
     context.fillText("No focus data", 12, 30);
     return;
   }
@@ -771,8 +771,8 @@ function drawDailyChart(dailyTrend) {
   const chartWidth = width - padding * 2;
   const chartHeight = height - padding * 2;
 
-  context.strokeStyle = "#243b5b";
-  context.fillStyle = "#96a6be";
+  context.strokeStyle = "#67343a";
+  context.fillStyle = "#c3a39b";
   context.font = "12px Segoe UI";
   context.beginPath();
   context.moveTo(padding, height - padding);
@@ -783,7 +783,7 @@ function drawDailyChart(dailyTrend) {
     const step = chartWidth / Math.max(1, values.length - 1);
     const x = padding + index * step;
     const y = height - padding - (value / maximum) * chartHeight;
-    context.fillStyle = "#37c989";
+    context.fillStyle = "#d3a184";
     context.beginPath();
     context.arc(x, y, 4, 0, Math.PI * 2);
     context.fill();
@@ -792,7 +792,7 @@ function drawDailyChart(dailyTrend) {
       const previousX = padding + (index - 1) * step;
       const previousY =
         height - padding - (previous / maximum) * chartHeight;
-      context.strokeStyle = "#62dda9";
+      context.strokeStyle = "#dfb99f";
       context.beginPath();
       context.moveTo(previousX, previousY);
       context.lineTo(x, y);

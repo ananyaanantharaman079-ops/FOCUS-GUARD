@@ -1,14 +1,15 @@
 :root {
   color-scheme: dark;
-  --navy-950: #081426;
-  --navy-900: #0b172a;
-  --navy-850: #111f35;
-  --navy-800: #172943;
-  --line: #243b5b;
-  --text: #f7fafc;
-  --muted: #96a6be;
-  --green: #37c989;
-  --green-soft: #62dda9;
+  --navy-950: #160609;
+  --navy-900: #21090e;
+  --navy-850: #341117;
+  --navy-800: #481820;
+  --line: #67343a;
+  --text: #f4e3da;
+  --muted: #c3a39b;
+  --accent: #d3a184;
+  --accent-soft: #dfb99f;
+  --danger: #e58b86;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
@@ -51,7 +52,7 @@ body {
   height: 42px;
   place-items: center;
   border-radius: 12px;
-  background: var(--green);
+  background: var(--accent);
   color: var(--navy-950);
 }
 
@@ -79,7 +80,7 @@ body {
 }
 
 .nav-item.active {
-  box-shadow: inset 3px 0 0 var(--green);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .main-content {
@@ -117,7 +118,7 @@ h2 {
 
 .eyebrow {
   margin-bottom: 6px;
-  color: var(--green-soft);
+  color: var(--accent-soft);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -133,13 +134,13 @@ h2 {
 }
 
 .service-status.online {
-  border-color: rgba(55, 201, 137, 0.55);
-  color: var(--green-soft);
+  border-color: rgba(211, 161, 132, 0.55);
+  color: var(--accent-soft);
 }
 
 .service-status.offline {
-  border-color: rgba(255, 155, 155, 0.55);
-  color: #ff9b9b;
+  border-color: rgba(229, 139, 134, 0.55);
+  color: var(--danger);
 }
 
 .page {
@@ -242,8 +243,8 @@ h2 {
   height: 38px;
   place-items: center;
   border-radius: 10px;
-  background: rgba(55, 201, 137, 0.13);
-  color: var(--green-soft);
+  background: rgba(211, 161, 132, 0.13);
+  color: var(--accent-soft);
   font-size: 12px;
   font-weight: 800;
 }
@@ -300,9 +301,9 @@ h2 {
 }
 
 .danger-button {
-  border: 1px solid rgba(255, 155, 155, 0.35);
-  background: rgba(255, 155, 155, 0.08);
-  color: #ffb1b1;
+  border: 1px solid rgba(229, 139, 134, 0.35);
+  background: rgba(229, 139, 134, 0.08);
+  color: #f0aaa3;
 }
 
 .profile-form {
@@ -365,7 +366,7 @@ h2 {
 
 .error-message {
   min-height: 20px;
-  color: #ff9b9b;
+  color: var(--danger);
 }
 
 .analytics-grid {
@@ -395,7 +396,7 @@ h2 {
   margin-top: 12px;
   padding: 9px 12px;
   border-radius: 8px;
-  background: var(--green);
+  background: var(--accent);
   color: var(--navy-950);
   font-size: 13px;
   font-weight: 800;
