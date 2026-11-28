@@ -38,3 +38,11 @@ def test_dashboard_styles_are_available() -> None:
 
     assert response.status_code == 200
     assert "text/css" in response.headers["content-type"]
+
+
+def test_dashboard_does_not_show_settings_tab() -> None:
+    response = client.get("/dashboard")
+
+    assert response.status_code == 200
+    assert 'data-page="settings"' not in response.text
+    assert 'id="settings-page"' not in response.text

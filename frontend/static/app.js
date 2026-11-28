@@ -10,7 +10,6 @@ const pageNames = {
   blocking: "Website Blocking",
   youtube: "YouTube Educational Mode",
   analytics: "Analytics",
-  settings: "Settings",
 };
 
 function showPage(pageName) {
