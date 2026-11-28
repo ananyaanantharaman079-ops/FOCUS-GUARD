@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FocusGuard Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/dashboard" aria-label="FocusGuard dashboard">
+        <span class="brand-mark">FG</span>
+        <span>FocusGuard</span>
+      </a>
+
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-page="dashboard">
+          Dashboard
+        </button>
+        <button class="nav-item" type="button" data-page="profiles">
+          Focus Profiles
+        </button>
+        <button class="nav-item" type="button" data-page="sessions">
+          Focus Session
+        </button>
+        <button class="nav-item" type="button" data-page="blocking">
+          Website Blocking
+        </button>
+        <button class="nav-item" type="button" data-page="youtube">
+          YouTube Mode
+        </button>
+        <button class="nav-item" type="button" data-page="analytics">
+          Analytics
+        </button>
+        <button class="nav-item" type="button" data-page="settings">
+          Settings
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Today</p>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        <div id="backend-status" class="service-status" role="status">
+          Checking backend...
+        </div>
+      </header>
+
+      <section id="dashboard-page" class="page active" aria-labelledby="page-title">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <p>Today's focus</p>
+            <strong id="focus-time">0m</strong>
+            <span>Local data</span>
+          </article>
+          <article class="stat-card">
+            <p>Completed sessions</p>
+            <strong id="completed-sessions">0</strong>
+            <span>Local data</span>
+          </article>
+          <article class="stat-card">
+            <p>Blocked attempts</p>
+            <strong id="blocked-attempts">0</strong>
+            <span>Local data</span>
+          </article>
+        </div>
+
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Focus control</p>
+              <h2>No active session</h2>
+            </div>
+            <span class="status-pill">Idle</span>
+          </div>
+          <p class="muted">
+            Choose a focus profile and start a session when profile management is enabled.
+          </p>
+          <button id="start-session-placeholder" class="primary-button" type="button">
+            Start session
+          </button>
+        </section>
+
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Focus profiles</p>
+              <h2>Available modes</h2>
+            </div>
+          </div>
+          <div class="profile-grid">
+            <article class="profile-card">
+              <span class="profile-icon">ST</span>
+              <h3>Study Mode</h3>
+              <p>50-minute default</p>
+            </article>
+            <article class="profile-card">
+              <span class="profile-icon">CR</span>
+              <h3>Creative Mode</h3>
+              <p>90-minute default</p>
+            </article>
+            <article class="profile-card">
+              <span class="profile-icon">CD</span>
+              <h3>Coding Mode</h3>
+              <p>60-minute default</p>
+            </article>
+            <article class="profile-card">
+              <span class="profile-icon">DW</span>
+              <h3>Deep Work Mode</h3>
+              <p>90-minute default</p>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section id="profiles-page" class="page">
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Configuration</p>
+              <h2>Focus Profiles</h2>
+            </div>
+            <button id="new-profile" class="primary-button" type="button">Create profile</button>
+          </div>
+
+          <form id="profile-form" class="profile-form" hidden>
+            <input id="profile-id" type="hidden">
+            <label>
+              Profile name
+              <input id="profile-name" type="text" maxlength="100" required>
+            </label>
+            <div class="form-grid">
+              <label>
+                Blocked websites
+                <textarea id="profile-blocked" rows="3" placeholder="instagram.com&#10;reddit.com"></textarea>
+              </label>
+              <label>
+                Allowed websites
+                <textarea id="profile-allowed" rows="3" placeholder="github.com&#10;docs.python.org"></textarea>
+              </label>
+              <label>
+                Approved YouTube channels
+                <textarea id="profile-youtube" rows="3" placeholder="Channel URL or ID"></textarea>
+              </label>
+              <label>
+                Timer duration (minutes)
+                <input id="profile-duration" type="number" min="1" max="1440" value="50" required>
+              </label>
+            </div>
+            <div class="form-options">
+              <label><input id="profile-strict" type="checkbox"> Strict mode</label>
+              <label><input id="profile-youtube-filter" type="checkbox" checked> Enable YouTube filter</label>
+              <label><input id="profile-hide-shorts" type="checkbox" checked> Hide Shorts</label>
+            </div>
+            <div class="form-grid">
+              <label>
+                Emergency override (minutes)
+                <input id="profile-override-minutes" type="number" min="1" max="60" value="5">
+              </label>
+              <label>
+                Overrides per session
+                <input id="profile-override-limit" type="number" min="0" max="10" value="2">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button id="save-profile" class="primary-button" type="submit">Save profile</button>
+              <button id="cancel-profile" class="secondary-button" type="button">Cancel</button>
+            </div>
+          </form>
+
+          <div id="profile-list" class="managed-profile-list" aria-live="polite">
+            Loading profiles...
+          </div>
+          <p id="profile-error" class="error-message" role="alert"></p>
+        </section>
+      </section>
+      <section id="sessions-page" class="page">
+        <section class="card session-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Countdown</p>
+              <h2 id="session-status-title">Ready to focus</h2>
+            </div>
+            <span id="session-status-pill" class="status-pill">Idle</span>
+          </div>
+          <div class="timer-display" id="session-countdown">50:00</div>
+          <div class="form-grid">
+            <label>
+              Focus profile
+              <select id="session-profile"></select>
+            </label>
+            <label>
+              Session duration (minutes)
+              <input id="session-duration" type="number" min="1" max="1440" value="50">
+            </label>
+          </div>
+          <label class="goal-field">
+            Session goal
+            <input id="session-goal" type="text" maxlength="250" placeholder="Finish two coding exercises">
+          </label>
+          <div class="session-actions">
+            <button id="session-start" class="primary-button" type="button">Start session</button>
+            <button id="session-pause" class="secondary-button" type="button" hidden>Pause</button>
+            <button id="session-resume" class="secondary-button" type="button" hidden>Resume</button>
+            <button id="session-end" class="danger-button" type="button" hidden>End session</button>
+          </div>
+          <p id="session-error" class="error-message" role="status"></p>
+        </section>
+      </section>
+      <section id="blocking-page" class="page">
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Restrictions</p>
+              <h2>Website Blocking</h2>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>
+              Focus profile
+              <select id="blocking-profile"></select>
+            </label>
+          </div>
+          <div class="form-grid">
+            <label>
+              Blocked domains
+              <textarea id="blocking-blocked" rows="8" placeholder="instagram.com&#10;reddit.com"></textarea>
+            </label>
+            <label>
+              Allowed domains
+              <textarea id="blocking-allowed" rows="8" placeholder="github.com&#10;docs.python.org"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button id="save-blocking" class="primary-button" type="button">Save restrictions</button>
+          </div>
+          <p id="blocking-status" class="error-message" role="status"></p>
+        </section>
+      </section>
+      <section id="youtube-page" class="page">
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Educational mode</p>
+              <h2>YouTube Channel Allowlist</h2>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>
+              Focus profile
+              <select id="youtube-profile"></select>
+            </label>
+            <label>
+              Add channel
+              <input id="youtube-channel-input" type="text" placeholder="@Channel, channel/UC..., or URL">
+            </label>
+          </div>
+          <div class="form-options">
+            <label><input id="youtube-filter-enabled" type="checkbox" checked> Enable educational filtering</label>
+            <label><input id="youtube-hide-shorts" type="checkbox" checked> Hide Shorts</label>
+          </div>
+          <button id="youtube-add-channel" class="primary-button" type="button">Add channel</button>
+          <div id="youtube-channel-list" class="managed-profile-list"></div>
+          <p id="youtube-status" class="error-message" role="status"></p>
+        </section>
+      </section>
+      <section id="analytics-page" class="page">
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Real database data</p>
+              <h2>Analytics</h2>
+            </div>
+            <button id="analytics-refresh" class="secondary-button" type="button">Refresh</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><p>Focus hours</p><strong id="analytics-hours">0h</strong></article>
+            <article class="stat-card"><p>Completed sessions</p><strong id="analytics-completed">0</strong></article>
+            <article class="stat-card"><p>Completion rate</p><strong id="analytics-completion">0%</strong></article>
+          </div>
+          <div class="analytics-grid">
+            <article class="card">
+              <h3>Daily focus trend</h3>
+              <canvas id="daily-chart" height="220"></canvas>
+            </article>
+            <article class="card">
+              <h3>Top distractions</h3>
+              <div id="distraction-list" class="analytics-list"></div>
+            </article>
+          </div>
+          <div class="analytics-grid">
+            <article class="card">
+              <h3>Weekly report</h3>
+              <div id="weekly-summary"></div>
+              <a id="weekly-csv" class="primary-link" href="/api/reports/export/csv?period=weekly">Download CSV</a>
+            </article>
+            <article class="card">
+              <h3>Monthly report</h3>
+              <div id="monthly-summary"></div>
+              <a id="monthly-csv" class="primary-link" href="/api/reports/export/csv?period=monthly">Download CSV</a>
+            </article>
+          </div>
+        </section>
+      </section>
+      <section id="settings-page" class="page">
+        <section class="card"><h2>Settings</h2><p class="muted">Available after core features are implemented.</p></section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

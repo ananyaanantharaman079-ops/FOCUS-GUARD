@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Website Restricted - FocusGuard</title>
+    <link rel="stylesheet" href="blocked.css">
+  </head>
+  <body>
+    <main class="restriction-card" role="main">
+      <div class="brand-mark">FG</div>
+      <p class="eyebrow">FocusGuard restriction</p>
+      <h1>This website is restricted</h1>
+      <p id="profile-name" class="detail">Active profile unavailable</p>
+      <p id="goal-name" class="detail">No focus goal set</p>
+      <div class="blocked-domain">
+        <span>Restricted website</span>
+        <strong id="blocked-domain">Unknown website</strong>
+      </div>
+      <p class="explanation">
+        This site does not match the restrictions for your active focus profile.
+      </p>
+      <button id="return-focus" class="primary-button" type="button">Return to focus</button>
+      <div class="emergency-actions">
+        <button class="secondary-button" type="button" data-minutes="2">Emergency 2 minutes</button>
+        <button class="secondary-button" type="button" data-minutes="5">Emergency 5 minutes</button>
+      </div>
+      <p id="override-status" class="status" role="status"></p>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>

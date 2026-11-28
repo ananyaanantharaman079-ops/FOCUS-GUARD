@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FocusGuard</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div class="brand-mark">FG</div>
+        <div>
+          <h1>FocusGuard</h1>
+          <p id="backend-status" class="status">Checking backend...</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <p class="eyebrow">Current mode</p>
+        <h2 id="active-profile-name">No active focus profile</h2>
+        <label class="profile-picker" for="active-profile">
+          <span>Focus profile</span>
+          <select id="active-profile">
+            <option value="">Loading profiles...</option>
+          </select>
+        </label>
+      </section>
+
+      <button id="open-dashboard" class="primary-button" type="button">
+        Open Dashboard
+      </button>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

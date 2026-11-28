@@ -1,0 +1,40 @@
+from fastapi.testclient import TestClient
+
+from backend.main import app
+
+
+client = TestClient(app)
+
+
+def test_health_check() -> None:
+    response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok",
+        "service": "FocusGuard",
+        "version": "0.1.0",
+    }
+
+
+def test_dashboard_serves_html() -> None:
+    response = client.get("/dashboard")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "FocusGuard Dashboard" in response.text
+
+
+def test_root_serves_dashboard() -> None:
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "FocusGuard Dashboard" in response.text
+
+
+def test_dashboard_styles_are_available() -> None:
+    response = client.get("/static/styles.css")
+
+    assert response.status_code == 200
+    assert "text/css" in response.headers["content-type"]
